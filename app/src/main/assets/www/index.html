@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Outward Verification Pro</title>
+    <meta name="theme-color" content="#ea580c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #ffedd5;
+      --yellow: #facc15;
+      --yellow-dark: #854d0e;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    }
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.18);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-dot {
+      width: 32px; height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 16px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+    .header-badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pill {
+      font-size: 11px; font-weight: 700;
+      padding: 4px 8px; border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pill-offline { background: #1e293b; color: #38bdf8; border: 1px solid #334155; }
+    .pill-offline.ready { color: #4ade80; border-color: #166534; }
+    .pill-progress { background: var(--primary); color: #fff; }
+
+    /* Container */
+    .wrap { max-width: 820px; margin: 0 auto; padding: 12px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .card-title {
+      font-size: 14px; font-weight: 700; color: var(--text);
+      margin: 0 0 10px 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 20px; font-weight: 800; line-height: 1.1; }
+    .kpi-lbl { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-top: 3px; }
+    .kpi.green .kpi-val { color: var(--green); }
+    .kpi.amber .kpi-val { color: var(--amber); }
+    .kpi.red .kpi-val { color: var(--red); }
+
+    .prog-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #16a34a);
+      transition: width 0.25s ease;
+    }
+
+    /* Result Banner */
+    .result-box {
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      transition: transform 0.12s ease;
+    }
+    .result-box.pop { transform: scale(1.015); }
+    .result-box.idle { text-align: center; color: var(--muted); padding: 20px 14px; }
+    .result-box.green { background: var(--green); border-color: #15803d; color: #fff; }
+    .result-box.excess { background: var(--amber); border-color: #b45309; color: #fff; }
+    .result-box.yellow { background: var(--yellow); border-color: #ca8a04; color: #1e293b; }
+    .result-box.red { background: var(--red); border-color: #b91c1c; color: #fff; }
+
+    .res-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 18px; font-weight: 800; letter-spacing: 0.2px;
+    }
+    .res-qty-pill {
+      font-size: 14px; font-weight: 800;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(0,0,0,0.22); color: #fff;
+    }
+    .result-box.yellow .res-qty-pill { background: rgba(15,23,42,0.14); color: #0f172a; }
+    .res-meta {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 13px;
+    }
+    .res-meta div {
+      background: rgba(255,255,255,0.16);
+      padding: 6px 8px;
+      border-radius: 8px;
+      word-break: break-all;
+    }
+    .result-box.yellow .res-meta div { background: rgba(255,255,255,0.55); }
+    .res-meta span { display: block; font-size: 10px; text-transform: uppercase; opacity: 0.85; font-weight: 700; }
+    .res-related {
+      margin-top: 10px;
+      background: rgba(255,255,255,0.75);
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: #0f172a;
+      font-size: 13px;
+    }
+    .res-related-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(15,23,42,0.15);
+    }
+    .res-related-row:last-child { border-bottom: none; }
+
+    /* Inputs & Buttons */
+    .scan-row {
+      display: flex; gap: 8px; align-items: stretch;
+    }
+    input[type="text"], input[type="search"], select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 13px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.08s;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid #cbd5e1; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-full { width: 100%; }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-row > button { flex: 1; min-width: 110px; }
+
+    /* Camera Box */
+    .cam-wrap {
+      position: relative;
+      background: #020617;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 10px;
+      display: none;
+    }
+    .cam-wrap.open { display: block; }
+    #camVideo {
+      width: 100%;
+      max-height: 270px;
+      object-fit: cover;
+      display: block;
+    }
+    .cam-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .scan-frame {
+      width: 78%;
+      height: 110px;
+      border: 2.5px solid rgba(255,255,255,0.85);
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.38);
+      position: relative;
+    }
+    .scan-frame::after {
+      content: "";
+      position: absolute;
+      left: 6%; right: 6%; top: 50%;
+      height: 2px;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+    }
+    .scan-frame.flash { border-color: #4ade80; }
+    .cam-status {
+      position: absolute;
+      bottom: 8px; left: 50%; transform: translateX(-50%);
+      background: rgba(15,23,42,0.82);
+      color: #fff;
+      font-size: 11px; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px;
+      white-space: nowrap;
+    }
+    #html5FallbackReader { margin-top: 10px; }
+
+    /* Filter Chips */
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 10px 0; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      background: #e2e8f0; color: #334155;
+      border: none; white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .chip.active { background: #0f172a; color: #fff; }
+
+    /* Lists */
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-main { min-width: 0; flex: 1; }
+    .item-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 14px; }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .item-ctrl { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .qty-badge {
+      font-size: 13px; font-weight: 800;
+      padding: 4px 9px; border-radius: 8px;
+      min-width: 58px; text-align: center;
+    }
+    .qty-badge.pending { background: #f1f5f9; color: #334155; }
+    .qty-badge.done { background: var(--green-bg); color: #15803d; }
+    .qty-badge.excess { background: var(--amber-bg); color: #b45309; }
+    .qty-btn {
+      width: 30px; height: 30px; padding: 0;
+      border-radius: 8px;
+      background: #f1f5f9; color: var(--text);
+      border: 1px solid #cbd5e1;
+      font-size: 16px; font-weight: 800;
+    }
+
+    .log-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .log-row:last-child { border-bottom: none; }
+    .tag {
+      display: inline-block;
+      font-size: 10px; font-weight: 800;
+      padding: 2px 7px; border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .tag.MATCH { background: var(--green-bg); color: #15803d; }
+    .tag.EXCESS { background: var(--amber-bg); color: #b45309; }
+    .tag.STYLE_MATCH { background: #fef08a; color: #854d0e; }
+    .tag.NO_MATCH { background: var(--red-bg); color: #b91c1c; }
+
+    /* Form Grid */
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 520px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-row input[type="checkbox"] {
+      width: 22px; height: 22px; accent-color: var(--primary); flex-shrink: 0;
+    }
+
+    .notice {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .notice.warn { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 50;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 -2px 10px rgba(15,23,42,0.06);
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 0;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      position: relative;
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-badge {
+      position: absolute;
+      top: 4px; right: 16%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px; font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      display: none;
+    }
+    .nav-badge.show { display: inline-block; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 66px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 700;
+      box-shadow: 0 6px 20px rgba(15,23,42,0.28);
+      z-index: 100;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-dot">OV</div>
+    <div>
+      <div class="brand-title">Outward Verification</div>
+      <div class="brand-sub" id="headerSub">No outward file loaded</div>
+    </div>
+  </div>
+  <div class="header-badges">
+    <span class="pill pill-offline" id="offlinePill">Offline</span>
+    <span class="pill pill-progress" id="progressPill">0 / 0</span>
+  </div>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<main class="wrap">
+
+  <!-- ==================== TAB 1: SCAN ==================== -->
+  <section id="tab-scan" class="tab-panel active">
+    <div id="noOutwardWarn" class="notice warn" style="display:none;">
+      <strong>No Outward file loaded yet.</strong> Go to <b>Setup</b> tab to upload your Outward Excel/CSV sheet and start verifying.
+    </div>
+
+    <div class="card" style="padding:12px;">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-val" id="kpiExpected">0</div><div class="kpi-lbl">Expected</div></div>
+        <div class="kpi green"><div class="kpi-val" id="kpiScanned">0</div><div class="kpi-lbl">Matched</div></div>
+        <div class="kpi amber"><div class="kpi-val" id="kpiPending">0</div><div class="kpi-lbl">Pending</div></div>
+        <div class="kpi red"><div class="kpi-val" id="kpiAlerts">0</div><div class="kpi-lbl">Alerts</div></div>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    </div>
+
+    <!-- Big Verification Feedback Banner -->
+    <div id="resultBox" class="result-box idle">
+      <div style="font-size:15px;font-weight:700;">Ready to Scan</div>
+      <div class="muted" style="margin-top:4px;">Use camera, USB/Bluetooth scanner, or enter a barcode below.</div>
+    </div>
+
+    <!-- Input + Undo -->
+    <div class="card">
+      <div class="scan-row">
+        <input id="manualInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scan or type barcode + Enter">
+        <button class="btn-primary" onclick="manualCheck()" style="flex-shrink:0;">Check</button>
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button class="btn-dark btn-sm" id="btnCamToggle" onclick="toggleCamera()">Start Camera</button>
+        <button class="btn-outline btn-sm" id="btnTorch" onclick="toggleTorch()" style="display:none;">Torch: OFF</button>
+        <button class="btn-outline btn-sm" id="btnSwitchCam" onclick="switchCamera()" style="display:none;">Flip Cam</button>
+        <button class="btn-outline btn-sm" id="btnUndo" onclick="undoLastScan()" disabled>Undo Last</button>
+      </div>
+
+      <div class="toggle-row" style="padding-bottom:0;margin-top:6px;">
+        <div>
+          <div style="font-size:13px;font-weight:700;">Handheld Gun Mode</div>
+          <div class="muted">Keep cursor locked in barcode box after every scan</div>
+        </div>
+        <input type="checkbox" id="gunModeQuick" onchange="syncGunMode(this.checked)">
+      </div>
+
+      <!-- Native Camera Viewport -->
+      <div id="camWrap" class="cam-wrap">
+        <video id="camVideo" playsinline autoplay muted></video>
+        <div class="cam-overlay"><div id="scanFrame" class="scan-frame"></div></div>
+        <div id="camStatus" class="cam-status">Aim barcode inside frame</div>
+      </div>
+      <div id="html5FallbackReader"></div>
+      <div id="camUnsupportedMsg" class="notice warn" style="display:none;margin-top:10px;margin-bottom:0;"></div>
+    </div>
+
+    <!-- Recent Scans -->
+    <div class="card">
+      <div class="card-title">
+        <span>Recent Scans</span>
+        <span class="muted" id="recentCount">0 scans</span>
+      </div>
+      <div id="recentList"><div class="muted">No scans recorded yet.</div></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: ITEMS ==================== -->
+  <section id="tab-items" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Outward Checklist</span>
+        <span class="muted" id="itemsSummary">0 items</span>
+      </div>
+      <input type="search" id="itemSearch" placeholder="Search barcode, style, or size..." oninput="renderItemsList()">
+      <div class="chips" id="itemFilterChips">
+        <button class="chip active" onclick="setItemFilter('all', this)">All</button>
+        <button class="chip" onclick="setItemFilter('pending', this)">Pending</button>
+        <button class="chip" onclick="setItemFilter('done', this)">Completed</button>
+        <button class="chip" onclick="setItemFilter('excess', this)">Excess</button>
+      </div>
+      <div id="itemsList"><div class="muted">Upload an Outward file in Setup to view items.</div></div>
+      <button id="btnShowMoreItems" class="btn-outline btn-full btn-sm" style="display:none;margin-top:10px;" onclick="showMoreItems()">Load More Items</button>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: REPORT ==================== -->
+  <section id="tab-report" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>Session Summary &amp; Export (Offline CSV)</span></div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="kpi green"><div class="kpi-val" id="repMatched">0</div><div class="kpi-lbl">Matched Qty</div></div>
+        <div class="kpi amber"><div class="kpi-val" id="repShort">0</div><div class="kpi-lbl">Short Qty</div></div>
+        <div class="kpi red"><div class="kpi-val" id="repExcess">0</div><div class="kpi-lbl">Excess Qty</div></div>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:12px;">
+        <div class="kpi" style="background:#fefce8;border-color:#fde047;"><div class="kpi-val" style="color:#854d0e;" id="repStyle">0</div><div class="kpi-lbl">Wrong Size Scans</div></div>
+        <div class="kpi" style="background:#fef2f2;border-color:#fecaca;"><div class="kpi-val" style="color:#b91c1c;" id="repNoMatch">0</div><div class="kpi-lbl">No Match Scans</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-green" onclick="exportReconciliationCSV()">Export Reconciliation (.csv)</button>
+        <button class="btn-primary" onclick="exportDiscrepancyCSV()">Export Discrepancies (.csv)</button>
+      </div>
+      <button class="btn-outline btn-full btn-sm" style="margin-top:8px;" onclick="exportFullLogCSV()">Export Full Scan Audit Log (.csv)</button>
+      <button class="btn-dark btn-full btn-sm" id="btnShareReport" style="margin-top:8px;" onclick="shareDiscrepancyCSV()">Share Discrepancy Report (WhatsApp / Email)</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Full Scan Log</span>
+        <span class="muted" id="logCountLabel">0 entries</span>
+      </div>
+      <div class="chips" id="logFilterChips">
+        <button class="chip active" onclick="setLogFilter('ALL', this)">All</button>
+        <button class="chip" onclick="setLogFilter('MATCH', this)">Match</button>
+        <button class="chip" onclick="setLogFilter('EXCESS', this)">Excess</button>
+        <button class="chip" onclick="setLogFilter('STYLE_MATCH', this)">Wrong Size</button>
+        <button class="chip" onclick="setLogFilter('NO_MATCH', this)">No Match</button>
+      </div>
+      <div id="fullLogList"><div class="muted">No scan logs yet.</div></div>
+      <button id="btnShowMoreLogs" class="btn-outline btn-full btn-sm" style="display:none;margin-top:10px;" onclick="showMoreLogs()">Load More Logs</button>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: SETUP ==================== -->
+  <section id="tab-setup" class="tab-panel">
+    <div class="notice">
+      <strong>100% Offline App:</strong> Supports <b>.xlsx</b> and <b>.csv</b> files directly on your device with zero internet. Your Master catalog and Outward progress stay saved even if you close the app.
+    </div>
+
+    <!-- Outward Upload -->
+    <div class="card">
+      <div class="card-title">
+        <span>1. Outward Dispatch File (Required)</span>
+        <span class="muted" id="outStatusBadge">Not loaded</span>
+      </div>
+      <input type="file" id="outwardFileInput" accept=".xlsx,.csv,.txt,.xls">
+      <div id="outMapArea" style="display:none;margin-top:12px;">
+        <div class="field" id="outSheetWrap" style="display:none;">
+          <label>Worksheet</label>
+          <select id="outSheetSel" onchange="onSheetChange('outward')"></select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Barcode Column</label>
+            <select id="ob"></select>
+          </div>
+          <div class="field">
+            <label>Quantity Column</label>
+            <select id="oq"></select>
+          </div>
+        </div>
+        <button class="btn-primary btn-full" onclick="saveOutwardMapping()">Save Outward &amp; Start Scanning</button>
+      </div>
+      <div id="outLoadedInfo" class="muted" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- Master Upload -->
+    <div class="card">
+      <div class="card-title">
+        <span>2. Master Catalog File (Optional)</span>
+        <span class="muted" id="masterStatusBadge">Not loaded</span>
+      </div>
+      <div class="muted" style="margin-bottom:8px;">Enables Style &amp; Size display and Yellow wrong-size alerts. Saved permanently until you replace it.</div>
+      <input type="file" id="masterFileInput" accept=".xlsx,.csv,.txt,.xls">
+      <div id="masterMapArea" style="display:none;margin-top:12px;">
+        <div class="field" id="masterSheetWrap" style="display:none;">
+          <label>Worksheet</label>
+          <select id="masterSheetSel" onchange="onSheetChange('master')"></select>
+        </div>
+        <div class="grid-3">
+          <div class="field"><label>Barcode Column</label><select id="mb"></select></div>
+          <div class="field"><label>Style Column</label><select id="ms"></select></div>
+          <div class="field"><label>Size Column</label><select id="msz"></select></div>
+        </div>
+        <button class="btn-dark btn-full" onclick="saveMasterMapping()">Save Master Catalog</button>
+      </div>
+      <div id="masterLoadedInfo" class="muted" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- Settings -->
+    <div class="card">
+      <div class="card-title"><span>Scanner &amp; Alert Settings</span></div>
+      <div class="toggle-row">
+        <div>
+          <div style="font-size:14px;font-weight:700;">Distinct Audio Alerts</div>
+          <div class="muted">Different tones for Match, Excess, Wrong Size, and No Match</div>
+        </div>
+        <input type="checkbox" id="setSound" checked onchange="saveSettings()">
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div style="font-size:14px;font-weight:700;">Vibration Feedback</div>
+          <div class="muted">Haptic pulse patterns on mobile devices</div>
+        </div>
+        <input type="checkbox" id="setVibrate" checked onchange="saveSettings()">
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div style="font-size:14px;font-weight:700;">Numeric-Only Barcodes</div>
+          <div class="muted">Strip non-digits (turn OFF for alphanumeric SKUs like MAX-102)</div>
+        </div>
+        <input type="checkbox" id="setNumericOnly" checked onchange="saveSettings()">
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div style="font-size:14px;font-weight:700;">Camera Cooldown</div>
+          <div class="muted">Delay before same barcode can scan again</div>
+        </div>
+        <select id="setCooldown" style="width:auto;padding:7px 10px;" onchange="saveSettings()">
+          <option value="800">0.8 sec</option>
+          <option value="1200">1.2 sec</option>
+          <option value="1500" selected>1.5 sec</option>
+          <option value="2000">2.0 sec</option>
+          <option value="3000">3.0 sec</option>
+        </select>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn-outline btn-sm btn-full" onclick="testAllTones()">Test All 4 Alert Tones</button>
+      </div>
+    </div>
+
+    <!-- Data Management -->
+    <div class="card">
+      <div class="card-title"><span>Data &amp; Session Reset</span></div>
+      <div class="btn-row">
+        <button class="btn-outline btn-sm" onclick="resetScanCounts()">Reset Scans Only</button>
+        <button class="btn-outline btn-sm" onclick="clearOutwardOnly()">New Outward (Keep Master)</button>
+      </div>
+      <button class="btn-danger btn-full btn-sm" style="margin-top:8px;" onclick="factoryReset()">Clear Everything (Factory Reset)</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-scan" onclick="switchTab('scan')">
+    <span class="ico">&#9635;</span><span>Scan</span>
+  </button>
+  <button class="nav-btn" id="nav-items" onclick="switchTab('items')">
+    <span class="ico">&#9776;</span><span>Items</span>
+    <span class="nav-badge" id="badgePending">0</span>
+  </button>
+  <button class="nav-btn" id="nav-report" onclick="switchTab('report')">
+    <span class="ico">&#9745;</span><span>Report</span>
+    <span class="nav-badge" id="badgeAlerts">0</span>
+  </button>
+  <button class="nav-btn" id="nav-setup" onclick="switchTab('setup')">
+    <span class="ico">&#9881;</span><span>Setup</span>
+  </button>
+</nav>
+
+<script>
+/* =========================================================================
+   OUTWARD VERIFICATION PRO — 100% OFFLINE ENGINE
+   Zero external CDN dependencies required. Built-in XLSX + CSV parser,
+   IndexedDB persistence, Singleton Audio, Native BarcodeDetector camera.
+   ========================================================================= */
+
+const STATE = {
+  master: { fileName: '', loadedAt: null, count: 0, map: {} },
+  outward: { fileName: '', loadedAt: null, mergedDuplicates: 0, totalRows: 0, items: {} },
+  styleIndex: {}, // styleKey -> [barcode, ...] (barcodes currently in outward)
+  logs: [],
+  settings: {
+    sound: true,
+    vibrate: true,
+    numericOnly: true,
+    cooldownMs: 1500,
+    gunMode: false
+  },
+  pendingFile: { master: null, outward: null },
+  ui: {
+    activeTab: 'scan',
+    itemFilter: 'all',
+    itemLimit: 150,
+    logFilter: 'ALL',
+    logLimit: 150
+  },
+  cam: {
+    active: false,
+    stream: null,
+    rafId: null,
+    detector: null,
+    html5Scanner: null,
+    facingMode: 'environment',
+    torchOn: false,
+    lastCode: '',
+    lastTime: 0,
+    lastAnyTime: 0
+  }
+};
+
+/* ---------------- 1. INDEXEDDB PERSISTENCE ---------------- */
+const DB_NAME = 'OutwardVerifyProDB';
+const DB_STORE = 'kv';
+let dbPromise = null;
+
+function openDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(DB_STORE)) {
+        req.result.createObjectStore(DB_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+
+async function dbGet(key) {
+  try {
+    const db = await openDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, 'readonly');
+      const req = tx.objectStore(DB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) {
+    console.warn('IndexedDB get error:', e);
+    return undefined;
+  }
+}
+
+async function dbSet(key, val) {
+  try {
+    const db = await openDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      const req = tx.objectStore(DB_STORE).put(val, key);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) {
+    console.warn('IndexedDB set error:', e);
+  }
+}
+
+/* ---------------- 2. PURE-JS OFFLINE XLSX & CSV PARSER ---------------- */
+function expandSciNotation(str) {
+  const m = String(str).trim().match(/^([+-]?)(\d+)(?:\.(\d+))?[eE]([+-]?\d+)$/);
+  if (!m) return str;
+  const sign = m[1] === '-' ? '-' : '';
+  const intPart = m[2];
+  const fracPart = m[3] || '';
+  const exp = parseInt(m[4], 10);
+  if (exp >= 0 && exp <= 30) {
+    const digits = intPart + fracPart;
+    const shift = exp - fracPart.length;
+    if (shift >= 0) return sign + digits + '0'.repeat(shift);
+    const splitPos = digits.length + shift;
+    return sign + digits.slice(0, splitPos) + '.' + digits.slice(splitPos);
+  }
+  return str;
+}
+
+function colRefToIndex(ref) {
+  const m = String(ref || '').match(/^([A-Z]+)/i);
+  if (!m) return -1;
+  const letters = m[1].toUpperCase();
+  let idx = 0;
+  for (let i = 0; i < letters.length; i++) {
+    idx = idx * 26 + (letters.charCodeAt(i) - 64);
+  }
+  return idx - 1;
+}
+
+function parseCSVText(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  // Auto-detect delimiter from first non-empty line
+  const firstLine = text.split(/\r?\n/).find(l => l.trim().length > 0) || '';
+  let delim = ',';
+  const commas = (firstLine.match(/,/g) || []).length;
+  const tabs = (firstLine.match(/\t/g) || []).length;
+  const semis = (firstLine.match(/;/g) || []).length;
+  if (tabs > commas && tabs >= semis) delim = '\t';
+  else if (semis > commas && semis > tabs) delim = ';';
+
+  const matrix = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else { inQuotes = false; }
+      } else {
+        field += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === delim) {
+        row.push(field.trim());
+        field = '';
+      } else if (ch === '\r') {
+        if (text[i + 1] === '\n') i++;
+        row.push(field.trim());
+        matrix.push(row);
+        row = []; field = '';
+      } else if (ch === '\n') {
+        row.push(field.trim());
+        matrix.push(row);
+        row = []; field = '';
+      } else {
+        field += ch;
+      }
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field.trim());
+    matrix.push(row);
+  }
+  return matrixToTable(matrix);
+}
+
+function matrixToTable(matrix) {
+  const nonEmpty = matrix.filter(r => r && r.some(c => String(c || '').trim() !== ''));
+  if (!nonEmpty.length) return { headers: [], rows: [] };
+  const rawHeaders = nonEmpty[0];
+  const maxCols = Math.max(...nonEmpty.map(r => r.length));
+  const headers = [];
+  const used = {};
+  for (let i = 0; i < maxCols; i++) {
+    let h = String(rawHeaders[i] || '').trim();
+    if (!h) h = 'Column_' + (i + 1);
+    if (used[h]) {
+      used[h]++;
+      h = h + '_' + used[h];
+    } else {
+      used[h] = 1;
+    }
+    headers.push(h);
+  }
+  const rows = [];
+  for (let r = 1; r < nonEmpty.length; r++) {
+    const arr = nonEmpty[r];
+    const obj = {};
+    let hasData = false;
+    for (let c = 0; c < headers.length; c++) {
+      const val = arr[c] !== undefined ? String(arr[c]).trim() : '';
+      if (val !== '') hasData = true;
+      obj[headers[c]] = val;
+    }
+    if (hasData) rows.push(obj);
+  }
+  return { headers, rows };
+}
+
+class MiniZip {
+  constructor(arrayBuffer) {
+    this.bytes = new Uint8Array(arrayBuffer);
+    this.dv = new DataView(arrayBuffer);
+    this.entries = {};
+    this.decoder = new TextDecoder('utf-8');
+    this._index();
+  }
+  _index() {
+    const b = this.bytes;
+    const dv = this.dv;
+    let eocd = -1;
+    const minPos = Math.max(0, b.length - 65557);
+    for (let i = b.length - 22; i >= minPos; i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) {
+        eocd = i;
+        break;
+      }
+    }
+    if (eocd < 0) throw new Error('Invalid XLSX/ZIP archive (EOCD not found).');
+    const totalEntries = dv.getUint16(eocd + 10, true);
+    const cdOffset = dv.getUint32(eocd + 16, true);
+    let pos = cdOffset;
+    for (let i = 0; i < totalEntries; i++) {
+      if (pos + 46 > b.length || dv.getUint32(pos, true) !== 0x02014b50) break;
+      const method = dv.getUint16(pos + 10, true);
+      const compSize = dv.getUint32(pos + 20, true);
+      const nameLen = dv.getUint16(pos + 28, true);
+      const extraLen = dv.getUint16(pos + 30, true);
+      const commentLen = dv.getUint16(pos + 32, true);
+      const localOffset = dv.getUint32(pos + 42, true);
+      const name = this.decoder.decode(b.subarray(pos + 46, pos + 46 + nameLen));
+      this.entries[name] = { method, compSize, localOffset };
+      pos += 46 + nameLen + extraLen + commentLen;
+    }
+  }
+  findKey(path) {
+    const norm = path.replace(/^\/+/, '');
+    if (this.entries[norm]) return norm;
+    const low = norm.toLowerCase();
+    return Object.keys(this.entries).find(k => k.toLowerCase() === low) || null;
+  }
+  async readText(path) {
+    const key = this.findKey(path);
+    if (!key) return null;
+    const e = this.entries[key];
+    const dv = this.dv;
+    if (dv.getUint32(e.localOffset, true) !== 0x04034b50) {
+      throw new Error('Corrupt ZIP entry: ' + key);
+    }
+    const lNameLen = dv.getUint16(e.localOffset + 26, true);
+    const lExtraLen = dv.getUint16(e.localOffset + 28, true);
+    const start = e.localOffset + 30 + lNameLen + lExtraLen;
+    const slice = this.bytes.subarray(start, start + e.compSize);
+    if (e.method === 0) {
+      return this.decoder.decode(slice);
+    }
+    if (e.method === 8) {
+      if (typeof DecompressionStream === 'undefined') {
+        throw new Error('Browser lacks DecompressionStream for .xlsx. Save file as .csv or update Chrome/Safari.');
+      }
+      const ds = new DecompressionStream('deflate-raw');
+      const ab = await new Response(new Blob([slice]).stream().pipeThrough(ds)).arrayBuffer();
+      return this.decoder.decode(new Uint8Array(ab));
+    }
+    throw new Error('Unsupported ZIP compression method: ' + e.method);
+  }
+}
+
+async function parseXLSXWorkbook(arrayBuffer) {
+  const zip = new MiniZip(arrayBuffer);
+  const parser = new DOMParser();
+
+  // Shared strings
+  const sharedStrings = [];
+  const ssXml = await zip.readText('xl/sharedStrings.xml');
+  if (ssXml) {
+    const ssDoc = parser.parseFromString(ssXml, 'application/xml');
+    const sis = ssDoc.getElementsByTagName('si');
+    for (let i = 0; i < sis.length; i++) {
+      const ts = sis[i].getElementsByTagName('t');
+      let txt = '';
+      for (let j = 0; j < ts.length; j++) txt += ts[j].textContent || '';
+      sharedStrings.push(txt);
+    }
+  }
+
+  // Workbook relationships
+  const relMap = {};
+  const relsXml = await zip.readText('xl/_rels/workbook.xml.rels');
+  if (relsXml) {
+    const rDoc = parser.parseFromString(relsXml, 'application/xml');
+    const rels = rDoc.getElementsByTagName('Relationship');
+    for (let i = 0; i < rels.length; i++) {
+      const id = rels[i].getAttribute('Id');
+      let target = rels[i].getAttribute('Target') || '';
+      if (target.startsWith('/')) target = target.slice(1);
+      else if (!target.startsWith('xl/')) target = 'xl/' + target.replace(/^\.\//, '');
+      relMap[id] = target;
+    }
+  }
+
+  // Sheets list
+  const sheetDefs = [];
+  const wbXml = await zip.readText('xl/workbook.xml');
+  if (wbXml) {
+    const wbDoc = parser.parseFromString(wbXml, 'application/xml');
+    const sheets = wbDoc.getElementsByTagName('sheet');
+    for (let i = 0; i < sheets.length; i++) {
+      const name = sheets[i].getAttribute('name') || ('Sheet ' + (i + 1));
+      const rid = sheets[i].getAttribute('r:id') || sheets[i].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      const path = relMap[rid] || ('xl/worksheets/sheet' + (i + 1) + '.xml');
+      sheetDefs.push({ name, path });
+    }
+  }
+  if (!sheetDefs.length) {
+    sheetDefs.push({ name: 'Sheet1', path: 'xl/worksheets/sheet1.xml' });
+  }
+
+  async function loadSheet(idx) {
+    const def = sheetDefs[idx];
+    const xml = await zip.readText(def.path);
+    if (!xml) return { headers: [], rows: [] };
+    const doc = parser.parseFromString(xml, 'application/xml');
+    const rowEls = doc.getElementsByTagName('row');
+    const matrix = [];
+    for (let r = 0; r < rowEls.length; r++) {
+      const cells = rowEls[r].getElementsByTagName('c');
+      const rowArr = [];
+      let colIdx = 0;
+      for (let c = 0; c < cells.length; c++) {
+        const cell = cells[c];
+        const ref = cell.getAttribute('r');
+        if (ref) {
+          const parsedCol = colRefToIndex(ref);
+          if (parsedCol >= 0) colIdx = parsedCol;
+        }
+        const t = cell.getAttribute('t');
+        let val = '';
+        if (t === 's') {
+          const vEl = cell.getElementsByTagName('v')[0];
+          const si = vEl ? parseInt(vEl.textContent, 10) : -1;
+          val = (si >= 0 && si < sharedStrings.length) ? sharedStrings[si] : '';
+        } else if (t === 'inlineStr') {
+          const ts = cell.getElementsByTagName('t');
+          for (let k = 0; k < ts.length; k++) val += ts[k].textContent || '';
+        } else if (t === 'b') {
+          const vEl = cell.getElementsByTagName('v')[0];
+          val = (vEl && vEl.textContent === '1') ? 'TRUE' : 'FALSE';
+        } else {
+          const vEl = cell.getElementsByTagName('v')[0];
+          val = vEl ? (vEl.textContent || '') : '';
+          if (!t && /^[+-]?\d+(\.\d+)?[eE][+-]?\d+$/.test(val.trim())) {
+            val = expandSciNotation(val.trim());
+          }
+        }
+        rowArr[colIdx] = String(val).trim();
+        colIdx++;
+      }
+      matrix.push(rowArr);
+    }
+    return matrixToTable(matrix);
+  }
+
+  return {
+    fileType: 'xlsx',
+    sheetNames: sheetDefs.map(s => s.name),
+    getSheet: loadSheet
+  };
+}
+
+async function parseUploadedFile(file) {
+  const ab = await file.arrayBuffer();
+  const head = new Uint8Array(ab.slice(0, 4));
+  const isZip = head[0] === 0x50 && head[1] === 0x4B;
+  const isOle = head[0] === 0xD0 && head[1] === 0xCF && head[2] === 0x11 && head[3] === 0xE0;
+
+  if (isZip) {
+    return await parseXLSXWorkbook(ab);
+  }
+  if (isOle) {
+    if (window.XLSX) {
+      const wb = window.XLSX.read(ab, { type: 'array' });
+      return {
+        fileType: 'xls',
+        sheetNames: wb.SheetNames,
+        getSheet: async (idx) => {
+          const rows = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[idx]], { defval: '', raw: false });
+          const headers = rows.length ? Object.keys(rows[0]) : [];
+          return { headers, rows };
+        }
+      };
+    }
+    throw new Error('Legacy .xls format detected. Open in Excel and Save As .xlsx or .csv (supported 100% offline).');
+  }
+  // Treat as CSV / TSV
+  const text = new TextDecoder('utf-8').decode(ab);
+  const parsed = parseCSVText(text);
+  return {
+    fileType: 'csv',
+    sheetNames: ['CSV Data'],
+    getSheet: async () => parsed
+  };
+}
+
+/* ---------------- 3. SINGLETON AUDIO & HAPTICS ---------------- */
+let sharedAudioCtx = null;
+
+function getAudioCtx() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
+  if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+  return sharedAudioCtx;
+}
+
+function playTone(freq, durationMs, delayMs, type) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime + (delayMs || 0) / 1000;
+  const dur = (durationMs || 120) / 1000;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(0.28, now + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + dur + 0.02);
+  osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+}
+
+function feedbackFor(status) {
+  if (STATE.settings.sound) {
+    if (status === 'MATCH') {
+      playTone(940, 120, 0, 'sine');
+    } else if (status === 'EXCESS') {
+      playTone(620, 110, 0, 'triangle');
+      playTone(620, 130, 140, 'triangle');
+    } else if (status === 'STYLE_MATCH') {
+      playTone(520, 110, 0, 'triangle');
+      playTone(720, 160, 125, 'triangle');
+    } else {
+      playTone(210, 260, 0, 'sawtooth');
+    }
+  }
+  if (STATE.settings.vibrate) {
+    if (window.AndroidBridge && window.AndroidBridge.vibratePattern) {
+      window.AndroidBridge.vibratePattern(status);
+    } else if (navigator.vibrate) {
+      if (status === 'MATCH') navigator.vibrate(55);
+      else if (status === 'EXCESS') navigator.vibrate([90, 50, 90]);
+      else if (status === 'STYLE_MATCH') navigator.vibrate([70, 50, 150]);
+      else navigator.vibrate(260);
+    }
+  }
+}
+
+function testAllTones() {
+  const orig = STATE.settings.sound;
+  STATE.settings.sound = true;
+  showToast('Playing: Match -> Excess -> Wrong Size -> No Match');
+  feedbackFor('MATCH');
+  setTimeout(() => feedbackFor('EXCESS'), 500);
+  setTimeout(() => feedbackFor('STYLE_MATCH'), 1100);
+  setTimeout(() => { feedbackFor('NO_MATCH'); STATE.settings.sound = orig; }, 1750);
+}
+
+/* ---------------- 4. NORMALIZATION & STYLE INDEX ---------------- */
+function normalizeBarcode(raw) {
+  if (raw === null || raw === undefined) return '';
+  let s = String(raw).trim();
+  // Strip GS1 symbology prefix ]C1 and ASCII control chars
+  s = s.replace(/^\]C1/i, '').replace(/[\x00-\x1F\x7F]/g, '').trim();
+  if (/^[+-]?\d+(\.\d+)?[eE][+-]?\d+$/.test(s)) {
+    s = expandSciNotation(s);
+  }
+  if (STATE.settings.numericOnly) {
+    s = s.replace(/[^0-9]/g, '');
+  } else {
+    s = s.replace(/\s+/g, '').toUpperCase();
+  }
+  return s;
+}
+
+function normalizeStyleKey(raw) {
+  return String(raw || '').trim().toUpperCase();
+}
+
+function rebuildStyleIndex() {
+  const idx = {};
+  const mMap = STATE.master.map || {};
+  const oItems = STATE.outward.items || {};
+  for (const b in oItems) {
+    const m = mMap[b];
+    if (m && m.styleKey) {
+      if (!idx[m.styleKey]) idx[m.styleKey] = [];
+      idx[m.styleKey].push(b);
+    }
+  }
+  STATE.styleIndex = idx;
+}
+
+/* ---------------- 5. FILE UPLOAD & SMART COLUMN MAPPING ---------------- */
+function guessColumn(headers, patterns) {
+  const lower = headers.map(h => h.toLowerCase());
+  for (const p of patterns) {
+    const idx = lower.findIndex(h => p.test(h));
+    if (idx >= 0) return headers[idx];
+  }
+  return headers[0] || '';
+}
+
+function fillSelect(elId, headers, selected, extraOptions) {
+  const sel = document.getElementById(elId);
+  let html = '';
+  if (extraOptions) {
+    extraOptions.forEach(opt => {
+      html += '<option value="' + escHtml(opt.value) + '">' + escHtml(opt.label) + '</option>';
+    });
+  }
+  headers.forEach(h => {
+    const isSel = h === selected ? ' selected' : '';
+    html += '<option value="' + escHtml(h) + '"' + isSel + '>' + escHtml(h) + '</option>';
+  });
+  sel.innerHTML = html;
+}
+
+async function handleFileSelect(kind, file) {
+  if (!file) return;
+  try {
+    showToast('Reading ' + file.name + '...');
+    const wb = await parseUploadedFile(file);
+    STATE.pendingFile[kind] = { fileName: file.name, wb, currentTable: null };
+
+    const sheetWrap = document.getElementById(kind === 'outward' ? 'outSheetWrap' : 'masterSheetWrap');
+    const sheetSel = document.getElementById(kind === 'outward' ? 'outSheetSel' : 'masterSheetSel');
+    sheetSel.innerHTML = wb.sheetNames.map((n, i) => '<option value="' + i + '">' + escHtml(n) + '</option>').join('');
+    sheetWrap.style.display = wb.sheetNames.length > 1 ? 'block' : 'none';
+
+    await loadPendingSheet(kind, 0);
+    document.getElementById(kind === 'outward' ? 'outMapArea' : 'masterMapArea').style.display = 'block';
+  } catch (err) {
+    alert('Could not read file: ' + (err.message || err));
+  }
+}
+
+async function onSheetChange(kind) {
+  const sel = document.getElementById(kind === 'outward' ? 'outSheetSel' : 'masterSheetSel');
+  await loadPendingSheet(kind, parseInt(sel.value, 10) || 0);
+}
+
+async function loadPendingSheet(kind, sheetIdx) {
+  const pf = STATE.pendingFile[kind];
+  if (!pf) return;
+  const table = await pf.wb.getSheet(sheetIdx);
+  pf.currentTable = table;
+  if (!table.headers.length) {
+    alert('Selected worksheet appears empty.');
+    return;
+  }
+  if (kind === 'outward') {
+    const bc = guessColumn(table.headers, [/barcode/, /ean/, /upc/, /sku/, /item.?code/, /code/]);
+    const qt = guessColumn(table.headers, [/^qty$/, /quantity/, /pcs/, /units/, /count/, /outward/, /dispatch/]);
+    fillSelect('ob', table.headers, bc);
+    fillSelect('oq', table.headers, qt, [{ value: '__COUNT_1__', label: '(No Qty column — Count 1 per row)' }]);
+    if (qt && qt !== bc) document.getElementById('oq').value = qt;
+  } else {
+    const bc = guessColumn(table.headers, [/barcode/, /ean/, /upc/, /sku/, /item.?code/, /code/]);
+    const st = guessColumn(table.headers, [/style/, /article/, /design/, /product/, /option/, /model/]);
+    const sz = guessColumn(table.headers, [/size/, /sz/]);
+    fillSelect('mb', table.headers, bc);
+    fillSelect('ms', table.headers, st);
+    fillSelect('msz', table.headers, sz);
+  }
+  showToast('Loaded ' + table.rows.length + ' rows. Confirm columns & Save.');
+}
+
+async function saveOutwardMapping() {
+  const pf = STATE.pendingFile.outward;
+  if (!pf || !pf.currentTable) return;
+  const bCol = document.getElementById('ob').value;
+  const qCol = document.getElementById('oq').value;
+  const items = {};
+  let mergedDuplicates = 0;
+  let validRows = 0;
+  let skippedBlank = 0;
+
+  for (const r of pf.currentTable.rows) {
+    const code = normalizeBarcode(r[bCol]);
+    if (!code) { skippedBlank++; continue; }
+    let qty = 1;
+    if (qCol !== '__COUNT_1__') {
+      const parsed = parseFloat(String(r[qCol] || '').replace(/,/g, ''));
+      qty = Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : 0;
+      if (qty <= 0) continue;
+    }
+    validRows++;
+    if (items[code]) {
+      items[code].expected += qty;
+      mergedDuplicates++;
+    } else {
+      items[code] = { expected: qty, scanned: 0, firstScanAt: null, lastScanAt: null };
+    }
+  }
+
+  const uniqueCount = Object.keys(items).length;
+  if (!uniqueCount) {
+    alert('No valid barcodes/quantities found with the selected columns. Please check your mapping.');
+    return;
+  }
+
+  STATE.outward = {
+    fileName: pf.fileName,
+    loadedAt: new Date().toISOString(),
+    mergedDuplicates,
+    totalRows: validRows,
+    items
+  };
+  STATE.logs = [];
+  rebuildStyleIndex();
+
+  await dbSet('outward', STATE.outward);
+  await dbSet('logs', STATE.logs);
+
+  document.getElementById('outMapArea').style.display = 'none';
+  document.getElementById('outwardFileInput').value = '';
+  STATE.pendingFile.outward = null;
+
+  resetResultBox();
+  refreshAllUI();
+  switchTab('scan');
+  showToast('Outward saved: ' + uniqueCount + ' barcodes' + (mergedDuplicates ? ' (' + mergedDuplicates + ' duplicates summed)' : ''));
+}
+
+async function saveMasterMapping() {
+  const pf = STATE.pendingFile.master;
+  if (!pf || !pf.currentTable) return;
+  const bCol = document.getElementById('mb').value;
+  const sCol = document.getElementById('ms').value;
+  const szCol = document.getElementById('msz').value;
+  const map = {};
+
+  for (const r of pf.currentTable.rows) {
+    const code = normalizeBarcode(r[bCol]);
+    if (!code) continue;
+    const style = String(r[sCol] || '').trim();
+    const size = String(r[szCol] || '').trim();
+    map[code] = { style, styleKey: normalizeStyleKey(style), size };
+  }
+
+  const count = Object.keys(map).length;
+  if (!count) {
+    alert('No valid barcodes found in Master file with selected columns.');
+    return;
+  }
+
+  STATE.master = {
+    fileName: pf.fileName,
+    loadedAt: new Date().toISOString(),
+    count,
+    map
+  };
+  rebuildStyleIndex();
+  await dbSet('master', STATE.master);
+
+  document.getElementById('masterMapArea').style.display = 'none';
+  document.getElementById('masterFileInput').value = '';
+  STATE.pendingFile.master = null;
+
+  refreshAllUI();
+  showToast('Master catalog saved: ' + count + ' barcodes');
+}
+
+/* ---------------- 6. CORE VERIFICATION LOGIC ---------------- */
+function processScan(rawCode, source) {
+  const code = normalizeBarcode(rawCode);
+  if (!code) {
+    showToast('Enter or scan a valid barcode');
+    return;
+  }
+  const oItems = STATE.outward.items || {};
+  if (!Object.keys(oItems).length) {
+    showToast('Upload Outward file in Setup first');
+    switchTab('setup');
+    return;
+  }
+
+  const mInfo = (STATE.master.map && STATE.master.map[code]) || null;
+  const style = mInfo ? mInfo.style : '';
+  const size = mInfo ? mInfo.size : '';
+  const nowIso = new Date().toISOString();
+
+  let status = 'NO_MATCH';
+  let scanned = 0;
+  let expected = 0;
+  let related = [];
+  let note = '';
+
+  if (oItems[code]) {
+    const item = oItems[code];
+    item.scanned += 1;
+    if (!item.firstScanAt) item.firstScanAt = nowIso;
+    item.lastScanAt = nowIso;
+    scanned = item.scanned;
+    expected = item.expected;
+
+    if (scanned <= expected) {
+      status = 'MATCH';
+      note = (expected - scanned) === 0 ? 'Item completed' : ((expected - scanned) + ' remaining');
+    } else {
+      status = 'EXCESS';
+      note = '+' + (scanned - expected) + ' over expected qty';
+    }
+  } else if (mInfo && mInfo.styleKey && STATE.styleIndex[mInfo.styleKey] && STATE.styleIndex[mInfo.styleKey].length) {
+    status = 'STYLE_MATCH';
+    related = STATE.styleIndex[mInfo.styleKey].map(b => {
+      const rm = STATE.master.map[b] || {};
+      const ro = oItems[b];
+      return {
+        barcode: b,
+        size: rm.size || '-',
+        scanned: ro.scanned,
+        expected: ro.expected,
+        remaining: Math.max(0, ro.expected - ro.scanned)
+      };
+    });
+    note = 'Wrong size for style ' + style + ' (scanned ' + (size || '?') + ')';
+  } else {
+    status = 'NO_MATCH';
+    note = mInfo ? ('In Master (' + style + ' / ' + size + ') but not in Outward') : 'Unknown barcode';
+  }
+
+  const logEntry = {
+    id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+    ts: nowIso,
+    source: source || 'manual',
+    barcode: code,
+    status,
+    style,
+    size,
+    scanned,
+    expected,
+    note
+  };
+
+  STATE.logs.unshift(logEntry);
+  if (STATE.logs.length > 20000) STATE.logs.length = 20000;
+
+  // Persist asynchronously (non-blocking for ultra-fast scanning)
+  dbSet('outward', STATE.outward);
+  dbSet('logs', STATE.logs);
+
+  feedbackFor(status);
+  renderResultBanner(logEntry, related);
+  refreshAllUI();
+}
+
+function manualCheck() {
+  const inp = document.getElementById('manualInput');
+  const val = inp.value;
+  if (!val.trim()) {
+    showToast('Enter a barcode first');
+    return;
+  }
+  processScan(val, 'manual');
+  inp.value = '';
+  if (STATE.settings.gunMode) {
+    setTimeout(() => inp.focus(), 10);
+  }
+}
+
+async function undoLastScan() {
+  if (!STATE.logs.length) return;
+  const last = STATE.logs.shift();
+  if ((last.status === 'MATCH' || last.status === 'EXCESS') && STATE.outward.items[last.barcode]) {
+    const it = STATE.outward.items[last.barcode];
+    it.scanned = Math.max(0, it.scanned - 1);
+  }
+  await dbSet('outward', STATE.outward);
+  await dbSet('logs', STATE.logs);
+  if (STATE.logs.length) {
+    const prev = STATE.logs[0];
+    renderResultBanner(prev, []);
+  } else {
+    resetResultBox();
+  }
+  refreshAllUI();
+  showToast('Undone: ' + last.barcode);
+}
+
+async function adjustItemQty(barcode, delta) {
+  const it = STATE.outward.items[barcode];
+  if (!it) return;
+  const next = Math.max(0, it.scanned + delta);
+  if (next === it.scanned) return;
+  it.scanned = next;
+  it.lastScanAt = new Date().toISOString();
+  await dbSet('outward', STATE.outward);
+  refreshAllUI();
+}
+
+/* ---------------- 7. CAMERA SCANNER (NATIVE BARCODEDETECTOR + FALLBACK) ---------------- */
+async function toggleCamera() {
+  if (STATE.cam.active) {
+    stopCamera();
+  } else {
+    await startCamera();
+  }
+}
+
+async function switchCamera() {
+  STATE.cam.facingMode = STATE.cam.facingMode === 'environment' ? 'user' : 'environment';
+  if (STATE.cam.active) {
+    stopCamera();
+    await startCamera();
+  }
+}
+
+async function toggleTorch() {
+  if (!STATE.cam.stream) return;
+  const track = STATE.cam.stream.getVideoTracks()[0];
+  if (!track) return;
+  try {
+    STATE.cam.torchOn = !STATE.cam.torchOn;
+    await track.applyConstraints({ advanced: [{ torch: STATE.cam.torchOn }] });
+    document.getElementById('btnTorch').textContent = 'Torch: ' + (STATE.cam.torchOn ? 'ON' : 'OFF');
+  } catch (e) {
+    showToast('Torch not supported on this lens');
+  }
+}
+
+async function startCamera() {
+  const msgEl = document.getElementById('camUnsupportedMsg');
+  msgEl.style.display = 'none';
+
+  // Ensure audio context is unlocked on user tap
+  getAudioCtx();
+
+  // Native Android APK path: Hardware CameraX + 100% Offline ML Kit Barcode Scanner
+  if (window.AndroidBridge && window.AndroidBridge.startNativeScanner) {
+    STATE.cam.active = true;
+    document.getElementById('btnCamToggle').textContent = 'Stop Camera';
+    window.AndroidBridge.startNativeScanner();
+    return;
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    msgEl.innerHTML = '<strong>Camera blocked:</strong> Open this app over <b>HTTPS</b> (e.g., GitHub Pages / Netlify) or installed as an Android app to enable camera scanning. USB/Bluetooth scanners &amp; manual input work anytime.';
+    msgEl.style.display = 'block';
+    return;
+  }
+
+  // Path A: Native Browser BarcodeDetector (100% offline, hardware-accelerated on Android Chrome/Edge)
+  if ('BarcodeDetector' in window) {
+    try {
+      const supported = await BarcodeDetector.getSupportedFormats();
+      const wanted = ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'itf', 'codabar', 'qr_code', 'data_matrix'];
+      const formats = wanted.filter(f => supported.includes(f));
+      STATE.cam.detector = new BarcodeDetector({ formats: formats.length ? formats : undefined });
+
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: STATE.cam.facingMode },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        },
+        audio: false
+      });
+
+      STATE.cam.stream = stream;
+      STATE.cam.active = true;
+      STATE.cam.torchOn = false;
+
+      const video = document.getElementById('camVideo');
+      video.srcObject = stream;
+      await video.play();
+
+      document.getElementById('camWrap').classList.add('open');
+      document.getElementById('btnCamToggle').textContent = 'Stop Camera';
+      document.getElementById('btnSwitchCam').style.display = 'inline-flex';
+
+      const track = stream.getVideoTracks()[0];
+      const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+      document.getElementById('btnTorch').style.display = caps.torch ? 'inline-flex' : 'none';
+      document.getElementById('btnTorch').textContent = 'Torch: OFF';
+
+      runNativeDetectLoop();
+      return;
+    } catch (err) {
+      stopCamera();
+      msgEl.innerHTML = '<strong>Camera error:</strong> ' + escHtml(err.message || err);
+      msgEl.style.display = 'block';
+      return;
+    }
+  }
+
+  // Path B: Optional local html5-qrcode library if present
+  if (typeof Html5Qrcode !== 'undefined') {
+    try {
+      const scanner = new Html5Qrcode('html5FallbackReader');
+      STATE.cam.html5Scanner = scanner;
+      STATE.cam.active = true;
+      document.getElementById('btnCamToggle').textContent = 'Stop Camera';
+      await scanner.start(
+        { facingMode: STATE.cam.facingMode },
+        { fps: 8, qrbox: { width: 250, height: 140 } },
+        (decodedText) => onCameraBarcodeDetected(decodedText),
+        () => {}
+      );
+      return;
+    } catch (err) {
+      stopCamera();
+      msgEl.innerHTML = '<strong>Camera error:</strong> ' + escHtml(err.message || err);
+      msgEl.style.display = 'block';
+      return;
+    }
+  }
+
+  // Path C: Inform user gracefully (e.g. iOS Safari / Firefox desktop without BarcodeDetector)
+  msgEl.innerHTML = '<strong>Built-in camera scanner unavailable on this browser.</strong><br>Use <b>Chrome or Edge on Android</b> for instant 100% offline camera scanning, or connect a <b>Bluetooth/USB barcode gun</b> (works on all phones &amp; PCs in Gun Mode).';
+  msgEl.style.display = 'block';
+}
+
+function runNativeDetectLoop() {
+  const video = document.getElementById('camVideo');
+  const statusEl = document.getElementById('camStatus');
+  let busy = false;
+  let lastTick = 0;
+
+  async function tick(ts) {
+    if (!STATE.cam.active) return;
+    STATE.cam.rafId = requestAnimationFrame(tick);
+    if (busy || ts - lastTick < 110 || video.readyState < 2) return;
+    lastTick = ts;
+    busy = true;
+    try {
+      const results = await STATE.cam.detector.detect(video);
+      const now = Date.now();
+      if (results && results.length > 0) {
+        const raw = results[0].rawValue;
+        onCameraBarcodeDetected(raw);
+      } else if (now - STATE.cam.lastAnyTime > 800) {
+        statusEl.textContent = 'Aim barcode inside frame';
+      }
+    } catch (e) {
+      // Ignore single-frame detection hiccups
+    }
+    busy = false;
+  }
+  STATE.cam.rafId = requestAnimationFrame(tick);
+}
+
+function onCameraBarcodeDetected(raw) {
+  const now = Date.now();
+  const norm = normalizeBarcode(raw);
+  if (!norm) return;
+  const cd = Number(STATE.settings.cooldownMs) || 1500;
+  // Block duplicate reads of same barcode within cooldown, or any scan within 650ms
+  if (norm === STATE.cam.lastCode && (now - STATE.cam.lastTime) < cd) return;
+  if ((now - STATE.cam.lastAnyTime) < Math.min(650, cd)) return;
+
+  STATE.cam.lastCode = norm;
+  STATE.cam.lastTime = now;
+  STATE.cam.lastAnyTime = now;
+
+  const frame = document.getElementById('scanFrame');
+  const statusEl = document.getElementById('camStatus');
+  if (frame) {
+    frame.classList.add('flash');
+    setTimeout(() => frame.classList.remove('flash'), 260);
+  }
+  if (statusEl) statusEl.textContent = 'Scanned: ' + norm;
+
+  processScan(raw, 'camera');
+}
+
+function stopCamera() {
+  const wasNative = STATE.cam.active && window.AndroidBridge && window.AndroidBridge.stopNativeScanner;
+  STATE.cam.active = false;
+  if (wasNative) {
+    window.AndroidBridge.stopNativeScanner();
+  }
+  if (STATE.cam.rafId) {
+    cancelAnimationFrame(STATE.cam.rafId);
+    STATE.cam.rafId = null;
+  }
+  if (STATE.cam.stream) {
+    STATE.cam.stream.getTracks().forEach(t => t.stop());
+    STATE.cam.stream = null;
+  }
+  if (STATE.cam.html5Scanner) {
+    STATE.cam.html5Scanner.stop().catch(() => {});
+    STATE.cam.html5Scanner = null;
+  }
+  const video = document.getElementById('camVideo');
+  if (video) video.srcObject = null;
+  document.getElementById('camWrap').classList.remove('open');
+  document.getElementById('btnCamToggle').textContent = 'Start Camera';
+  document.getElementById('btnTorch').style.display = 'none';
+  document.getElementById('btnSwitchCam').style.display = 'none';
+}
+
+/* ---------------- 8. UI RENDERING ---------------- */
+function computeStats() {
+  let expected = 0, matchedQty = 0, excessQty = 0, pendingQty = 0;
+  let doneLines = 0, totalLines = 0;
+  const items = STATE.outward.items || {};
+  for (const b in items) {
+    const it = items[b];
+    totalLines++;
+    expected += it.expected;
+    const m = Math.min(it.scanned, it.expected);
+    matchedQty += m;
+    if (it.scanned > it.expected) excessQty += (it.scanned - it.expected);
+    if (it.scanned < it.expected) pendingQty += (it.expected - it.scanned);
+    if (it.scanned >= it.expected) doneLines++;
+  }
+  let styleScans = 0, noMatchScans = 0;
+  for (const l of STATE.logs) {
+    if (l.status === 'STYLE_MATCH') styleScans++;
+    else if (l.status === 'NO_MATCH') noMatchScans++;
+  }
+  const alerts = excessQty + styleScans + noMatchScans;
+  const pct = expected > 0 ? Math.min(100, Math.round((matchedQty / expected) * 100)) : 0;
+  return { expected, matchedQty, excessQty, pendingQty, styleScans, noMatchScans, alerts, pct, totalLines, doneLines };
+}
+
+function resetResultBox() {
+  const box = document.getElementById('resultBox');
+  box.className = 'result-box idle';
+  box.innerHTML = '<div style="font-size:15px;font-weight:700;">Ready to Scan</div><div class="muted" style="margin-top:4px;">Use camera, USB/Bluetooth scanner, or enter a barcode below.</div>';
+}
+
+function renderResultBanner(entry, related) {
+  const box = document.getElementById('resultBox');
+  let cls = 'red';
+  let title = 'NO MATCH FOUND';
+  let qtyPill = '';
+
+  if (entry.status === 'MATCH') {
+    cls = 'green';
+    title = 'MATCH FOUND';
+    qtyPill = entry.scanned + ' / ' + entry.expected;
+  } else if (entry.status === 'EXCESS') {
+    cls = 'excess';
+    title = 'EXCESS SCAN (+' + (entry.scanned - entry.expected) + ')';
+    qtyPill = entry.scanned + ' / ' + entry.expected;
+  } else if (entry.status === 'STYLE_MATCH') {
+    cls = 'yellow';
+    title = 'STYLE MATCH — WRONG SIZE';
+    qtyPill = 'Size: ' + (entry.size || '?');
+  } else {
+    cls = 'red';
+    title = 'NO MATCH FOUND';
+    qtyPill = 'Not in Outward';
+  }
+
+  let relHtml = '';
+  if (entry.status === 'STYLE_MATCH' && related && related.length) {
+    relHtml = '<div class="res-related"><div style="font-size:11px;font-weight:800;text-transform:uppercase;margin-bottom:4px;color:#475569;">Expected Sizes in Outward for ' + escHtml(entry.style) + ':</div>' +
+      related.map(r => (
+        '<div class="res-related-row">' +
+          '<div><b>Size ' + escHtml(r.size) + '</b> &middot; <span style="font-family:monospace;">' + escHtml(r.barcode) + '</span></div>' +
+          '<div><b>' + r.scanned + '/' + r.expected + '</b> (' + r.remaining + ' left)</div>' +
+        '</div>'
+      )).join('') + '</div>';
+  }
+
+  box.className = 'result-box ' + cls + ' pop';
+  setTimeout(() => box.classList.remove('pop'), 130);
+  box.innerHTML =
+    '<div class="res-head"><span>' + escHtml(title) + '</span><span class="res-qty-pill">' + escHtml(qtyPill) + '</span></div>' +
+    '<div class="res-meta">' +
+      '<div><span>Barcode</span><b>' + escHtml(entry.barcode) + '</b></div>' +
+      '<div><span>Style</span><b>' + escHtml(entry.style || '—') + '</b></div>' +
+      '<div><span>Size</span><b>' + escHtml(entry.size || '—') + '</b></div>' +
+      '<div><span>Status Note</span><b>' + escHtml(entry.note || '—') + '</b></div>' +
+    '</div>' + relHtml;
+}
+
+function refreshAllUI() {
+  const s = computeStats();
+  const hasOut = s.totalLines > 0;
+
+  // Topbar
+  document.getElementById('headerSub').textContent = hasOut
+    ? (STATE.outward.fileName + ' (' + s.pct + '%)')
+    : 'No outward file loaded';
+  document.getElementById('progressPill').textContent = s.matchedQty + ' / ' + s.expected;
+  document.getElementById('noOutwardWarn').style.display = hasOut ? 'none' : 'block';
+
+  // Scan KPIs
+  document.getElementById('kpiExpected').textContent = s.expected;
+  document.getElementById('kpiScanned').textContent = s.matchedQty;
+  document.getElementById('kpiPending').textContent = s.pendingQty;
+  document.getElementById('kpiAlerts').textContent = s.alerts;
+  document.getElementById('progFill').style.width = s.pct + '%';
+
+  // Undo button
+  const undoBtn = document.getElementById('btnUndo');
+  if (STATE.logs.length) {
+    undoBtn.disabled = false;
+    undoBtn.textContent = 'Undo (' + STATE.logs[0].barcode.slice(-5) + ')';
+  } else {
+    undoBtn.disabled = true;
+    undoBtn.textContent = 'Undo Last';
+  }
+
+  // Nav badges
+  const bp = document.getElementById('badgePending');
+  bp.textContent = s.pendingQty > 999 ? '999+' : s.pendingQty;
+  bp.classList.toggle('show', s.pendingQty > 0);
+  const ba = document.getElementById('badgeAlerts');
+  ba.textContent = s.alerts > 999 ? '999+' : s.alerts;
+  ba.classList.toggle('show', s.alerts > 0);
+
+  // Report KPIs
+  document.getElementById('repMatched').textContent = s.matchedQty;
+  document.getElementById('repShort').textContent = s.pendingQty;
+  document.getElementById('repExcess').textContent = s.excessQty;
+  document.getElementById('repStyle').textContent = s.styleScans;
+  document.getElementById('repNoMatch').textContent = s.noMatchScans;
+
+  // Setup badges
+  document.getElementById('outStatusBadge').textContent = hasOut ? (s.totalLines + ' barcodes') : 'Not loaded';
+  document.getElementById('outLoadedInfo').textContent = hasOut
+    ? ('Loaded: ' + STATE.outward.fileName + ' | Total Expected Qty: ' + s.expected +
+       (STATE.outward.mergedDuplicates ? (' | ' + STATE.outward.mergedDuplicates + ' duplicate rows summed') : ''))
+    : '';
+
+  const hasMaster = STATE.master.count > 0;
+  document.getElementById('masterStatusBadge').textContent = hasMaster ? (STATE.master.count + ' barcodes') : 'Not loaded';
+  document.getElementById('masterLoadedInfo').textContent = hasMaster
+    ? ('Loaded: ' + STATE.master.fileName + ' (' + STATE.master.count + ' SKUs saved offline)')
+    : '';
+
+  renderRecentScans();
+  if (STATE.ui.activeTab === 'items') renderItemsList();
+  if (STATE.ui.activeTab === 'report') renderFullLogs();
+}
+
+function renderRecentScans() {
+  const el = document.getElementById('recentList');
+  document.getElementById('recentCount').textContent = STATE.logs.length + ' total scans';
+  if (!STATE.logs.length) {
+    el.innerHTML = '<div class="muted">No scans recorded yet.</div>';
+    return;
+  }
+  const slice = STATE.logs.slice(0, 8);
+  el.innerHTML = slice.map(l => (
+    '<div class="log-row">' +
+      '<div>' +
+        '<span class="tag ' + l.status + '">' + l.status.replace('_', ' ') + '</span> ' +
+        '<b style="font-family:monospace;">' + escHtml(l.barcode) + '</b>' +
+        '<div class="muted">' + escHtml([l.style, l.size, l.note].filter(Boolean).join(' · ')) + '</div>' +
+      '</div>' +
+      '<div class="muted" style="white-space:nowrap;">' + fmtTime(l.ts) + '</div>' +
+    '</div>'
+  )).join('');
+}
+
+function setItemFilter(f, btn) {
+  STATE.ui.itemFilter = f;
+  STATE.ui.itemLimit = 150;
+  document.querySelectorAll('#itemFilterChips .chip').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderItemsList();
+}
+
+function showMoreItems() {
+  STATE.ui.itemLimit += 200;
+  renderItemsList();
+}
+
+function renderItemsList() {
+  const container = document.getElementById('itemsList');
+  const moreBtn = document.getElementById('btnShowMoreItems');
+  const q = (document.getElementById('itemSearch').value || '').trim().toLowerCase();
+  const filter = STATE.ui.itemFilter;
+  const items = STATE.outward.items || {};
+  const mMap = STATE.master.map || {};
+
+  const rows = [];
+  for (const b in items) {
+    const it = items[b];
+    const m = mMap[b] || {};
+    const status = it.scanned > it.expected ? 'excess' : (it.scanned === it.expected ? 'done' : 'pending');
+    if (filter !== 'all' && filter !== status) continue;
+    if (q) {
+      const hay = (b + ' ' + (m.style || '') + ' ' + (m.size || '')).toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+    rows.push({ barcode: b, style: m.style || '', size: m.size || '', expected: it.expected, scanned: it.scanned, status });
+  }
+
+  // Sort: excess first, then pending, then done
+  const order = { excess: 0, pending: 1, done: 2 };
+  rows.sort((a, b) => order[a.status] - order[b.status] || a.barcode.localeCompare(b.barcode));
+
+  document.getElementById('itemsSummary').textContent = rows.length + ' shown';
+  if (!rows.length) {
+    container.innerHTML = '<div class="muted">No matching items.</div>';
+    moreBtn.style.display = 'none';
+    return;
+  }
+
+  const visible = rows.slice(0, STATE.ui.itemLimit);
+  container.innerHTML = visible.map(r => {
+    const rem = r.expected - r.scanned;
+    const remTxt = rem > 0 ? (rem + ' left') : (rem === 0 ? 'Complete' : ('+' + Math.abs(rem) + ' excess'));
+    const safeB = escAttr(r.barcode);
+    return (
+      '<div class="item-row">' +
+        '<div class="item-main">' +
+          '<div class="item-code">' + escHtml(r.barcode) + '</div>' +
+          '<div class="item-sub">' + escHtml([r.style || 'No Style', r.size ? ('Size ' + r.size) : '', remTxt].filter(Boolean).join(' · ')) + '</div>' +
+        '</div>' +
+        '<div class="item-ctrl">' +
+          '<button class="qty-btn" onclick="adjustItemQty(\'' + safeB + '\',-1)">−</button>' +
+          '<span class="qty-badge ' + r.status + '">' + r.scanned + ' / ' + r.expected + '</span>' +
+          '<button class="qty-btn" onclick="adjustItemQty(\'' + safeB + '\',1)">+</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join('');
+
+  moreBtn.style.display = rows.length > STATE.ui.itemLimit ? 'block' : 'none';
+}
+
+function setLogFilter(f, btn) {
+  STATE.ui.logFilter = f;
+  STATE.ui.logLimit = 150;
+  document.querySelectorAll('#logFilterChips .chip').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderFullLogs();
+}
+
+function showMoreLogs() {
+  STATE.ui.logLimit += 200;
+  renderFullLogs();
+}
+
+function renderFullLogs() {
+  const container = document.getElementById('fullLogList');
+  const moreBtn = document.getElementById('btnShowMoreLogs');
+  const f = STATE.ui.logFilter;
+  const filtered = f === 'ALL' ? STATE.logs : STATE.logs.filter(l => l.status === f);
+  document.getElementById('logCountLabel').textContent = filtered.length + ' entries';
+
+  if (!filtered.length) {
+    container.innerHTML = '<div class="muted">No matching scan logs.</div>';
+    moreBtn.style.display = 'none';
+    return;
+  }
+
+  const visible = filtered.slice(0, STATE.ui.logLimit);
+  container.innerHTML = visible.map(l => (
+    '<div class="log-row">' +
+      '<div>' +
+        '<span class="tag ' + l.status + '">' + l.status.replace('_', ' ') + '</span> ' +
+        '<b style="font-family:monospace;">' + escHtml(l.barcode) + '</b>' +
+        '<div class="muted">' + escHtml([l.style, l.size, l.note].filter(Boolean).join(' · ')) + '</div>' +
+      '</div>' +
+      '<div class="muted" style="text-align:right;white-space:nowrap;">' +
+        fmtTime(l.ts) + '<br><span style="font-size:10px;">' + escHtml(l.source) + '</span>' +
+      '</div>' +
+    '</div>'
+  )).join('');
+
+  moreBtn.style.display = filtered.length > STATE.ui.logLimit ? 'block' : 'none';
+}
+
+/* ---------------- 9. OFFLINE CSV EXPORTS (EXCEL BARCODE SAFE) ---------------- */
+function csvCell(val) {
+  const s = String(val === null || val === undefined ? '' : val);
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+function csvBarcode(code) {
+  // Excel-safe formula string so 13-digit EANs never turn into 8.90E+12
+  return csvCell('="' + String(code || '').replace(/"/g, '') + '"');
+}
+
+function downloadCSV(filename, lines) {
+  const content = '\uFEFF' + lines.join('\r\n');
+  if (window.AndroidBridge && window.AndroidBridge.saveCsvFile) {
+    window.AndroidBridge.saveCsvFile(filename, content);
+    return;
+  }
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Downloaded ' + filename);
+}
+
+function buildDiscrepancyLines() {
+  const items = STATE.outward.items || {};
+  const mMap = STATE.master.map || {};
+  const lines = [['Type','Barcode','Style','Size','Expected Qty','Scanned Qty','Variance','Details'].map(csvCell).join(',')];
+  let count = 0;
+  Object.keys(items).sort().forEach(b => {
+    const it = items[b];
+    const m = mMap[b] || {};
+    const variance = it.scanned - it.expected;
+    if (variance !== 0) {
+      count++;
+      const type = it.scanned === 0 ? 'UNSCANNED' : (variance < 0 ? 'SHORT' : 'EXCESS');
+      lines.push([
+        csvCell(type), csvBarcode(b), csvCell(m.style || ''), csvCell(m.size || ''),
+        csvCell(it.expected), csvCell(it.scanned), csvCell(variance),
+        csvCell(variance < 0 ? (Math.abs(variance) + ' pcs short') : ('+' + variance + ' pcs excess'))
+      ].join(','));
+    }
+  });
+  STATE.logs.filter(l => l.status === 'STYLE_MATCH' || l.status === 'NO_MATCH').forEach(l => {
+    count++;
+    lines.push([
+      csvCell(l.status), csvBarcode(l.barcode), csvCell(l.style || ''), csvCell(l.size || ''),
+      csvCell(0), csvCell(1), csvCell(1), csvCell(l.note + ' (' + fmtTime(l.ts) + ')')
+    ].join(','));
+  });
+  return { lines, count };
+}
+
+function shareDiscrepancyCSV() {
+  const res = buildDiscrepancyLines();
+  const filename = res.count ? ('Outward_Discrepancies_' + dateStamp() + '.csv') : ('Outward_Reconciliation_' + dateStamp() + '.csv');
+  let lines = res.lines;
+  if (!res.count) {
+    const items = STATE.outward.items || {};
+    const keys = Object.keys(items);
+    if (!keys.length) { showToast('No outward data to share'); return; }
+    const mMap = STATE.master.map || {};
+    lines = [['Barcode','Style','Size','Expected Qty','Scanned Qty','Variance','Status'].map(csvCell).join(',')];
+    keys.sort().forEach(b => {
+      const it = items[b];
+      const m = mMap[b] || {};
+      lines.push([csvBarcode(b), csvCell(m.style || ''), csvCell(m.size || ''), csvCell(it.expected), csvCell(it.scanned), csvCell(it.scanned - it.expected), csvCell('MATCHED')].join(','));
+    });
+  }
+  const content = '\uFEFF' + lines.join('\r\n');
+  if (window.AndroidBridge && window.AndroidBridge.shareCsvFile) {
+    window.AndroidBridge.shareCsvFile(filename, content);
+    return;
+  }
+  downloadCSV(filename, lines);
+}
+
+window.onNativeBarcodeScanned = function(raw) {
+  if (!raw) return;
+  onCameraBarcodeDetected(raw);
+};
+
+window.onNativeCameraClosed = function() {
+  STATE.cam.active = false;
+  const btn = document.getElementById('btnCamToggle');
+  if (btn) btn.textContent = 'Start Camera';
+};
+
+window.handleAndroidBack = function() {
+  if (STATE.ui.activeTab !== 'scan') {
+    switchTab('scan');
+    return true;
+  }
+  return false;
+};
+
+function dateStamp() {
+  const d = new Date();
+  return d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + '_' +
+    String(d.getHours()).padStart(2,'0') + String(d.getMinutes()).padStart(2,'0');
+}
+
+function exportReconciliationCSV() {
+  const items = STATE.outward.items || {};
+  const keys = Object.keys(items);
+  if (!keys.length) { showToast('No outward data to export'); return; }
+  const mMap = STATE.master.map || {};
+  const lines = [['Barcode','Style','Size','Expected Qty','Scanned Qty','Variance','Status'].map(csvCell).join(',')];
+  keys.sort().forEach(b => {
+    const it = items[b];
+    const m = mMap[b] || {};
+    const variance = it.scanned - it.expected;
+    const status = it.scanned === 0 ? 'UNSCANNED' : (variance === 0 ? 'MATCHED' : (variance < 0 ? 'SHORT' : 'EXCESS'));
+    lines.push([
+      csvBarcode(b), csvCell(m.style || ''), csvCell(m.size || ''),
+      csvCell(it.expected), csvCell(it.scanned), csvCell(variance), csvCell(status)
+    ].join(','));
+  });
+  downloadCSV('Outward_Reconciliation_' + dateStamp() + '.csv', lines);
+}
+
+function exportDiscrepancyCSV() {
+  const items = STATE.outward.items || {};
+  const mMap = STATE.master.map || {};
+  const lines = [['Type','Barcode','Style','Size','Expected Qty','Scanned Qty','Variance','Details'].map(csvCell).join(',')];
+  let count = 0;
+
+  Object.keys(items).sort().forEach(b => {
+    const it = items[b];
+    const m = mMap[b] || {};
+    const variance = it.scanned - it.expected;
+    if (variance !== 0) {
+      count++;
+      const type = it.scanned === 0 ? 'UNSCANNED' : (variance < 0 ? 'SHORT' : 'EXCESS');
+      lines.push([
+        csvCell(type), csvBarcode(b), csvCell(m.style || ''), csvCell(m.size || ''),
+        csvCell(it.expected), csvCell(it.scanned), csvCell(variance),
+        csvCell(variance < 0 ? (Math.abs(variance) + ' pcs short') : ('+' + variance + ' pcs excess'))
+      ].join(','));
+    }
+  });
+
+  STATE.logs.filter(l => l.status === 'STYLE_MATCH' || l.status === 'NO_MATCH').forEach(l => {
+    count++;
+    lines.push([
+      csvCell(l.status), csvBarcode(l.barcode), csvCell(l.style || ''), csvCell(l.size || ''),
+      csvCell(0), csvCell(1), csvCell(1), csvCell(l.note + ' (' + fmtTime(l.ts) + ')')
+    ].join(','));
+  });
+
+  if (!count) { showToast('Zero discrepancies! Everything matches 100%.'); return; }
+  downloadCSV('Outward_Discrepancies_' + dateStamp() + '.csv', lines);
+}
+
+function exportFullLogCSV() {
+  if (!STATE.logs.length) { showToast('No scan logs to export'); return; }
+  const lines = [['Scan #','Timestamp','Source','Barcode','Result','Style','Size','Scanned','Expected','Note'].map(csvCell).join(',')];
+  const chrono = [...STATE.logs].reverse();
+  chrono.forEach((l, i) => {
+    lines.push([
+      csvCell(i + 1), csvCell(new Date(l.ts).toLocaleString()), csvCell(l.source),
+      csvBarcode(l.barcode), csvCell(l.status), csvCell(l.style || ''), csvCell(l.size || ''),
+      csvCell(l.scanned), csvCell(l.expected), csvCell(l.note || '')
+    ].join(','));
+  });
+  downloadCSV('Outward_Scan_Log_' + dateStamp() + '.csv', lines);
+}
+
+/* ---------------- 10. NAVIGATION, SETTINGS & RESET ---------------- */
+function switchTab(name) {
+  if (STATE.ui.activeTab === 'scan' && name !== 'scan' && STATE.cam.active) {
+    stopCamera();
+  }
+  STATE.ui.activeTab = name;
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+
+  if (name === 'items') renderItemsList();
+  if (name === 'report') renderFullLogs();
+  if (name === 'scan' && STATE.settings.gunMode) {
+    setTimeout(() => document.getElementById('manualInput').focus(), 40);
+  }
+}
+
+async function saveSettings() {
+  STATE.settings.sound = document.getElementById('setSound').checked;
+  STATE.settings.vibrate = document.getElementById('setVibrate').checked;
+  STATE.settings.numericOnly = document.getElementById('setNumericOnly').checked;
+  STATE.settings.cooldownMs = parseInt(document.getElementById('setCooldown').value, 10) || 1500;
+  await dbSet('settings', STATE.settings);
+  showToast('Settings saved');
+}
+
+async function syncGunMode(val) {
+  STATE.settings.gunMode = !!val;
+  await dbSet('settings', STATE.settings);
+  if (val) document.getElementById('manualInput').focus();
+}
+
+async function resetScanCounts() {
+  if (!confirm('Reset all scanned quantities and scan logs back to 0? (Uploaded Master & Outward files will be kept.)')) return;
+  for (const b in STATE.outward.items) {
+    STATE.outward.items[b].scanned = 0;
+    STATE.outward.items[b].firstScanAt = null;
+    STATE.outward.items[b].lastScanAt = null;
+  }
+  STATE.logs = [];
+  await dbSet('outward', STATE.outward);
+  await dbSet('logs', STATE.logs);
+  resetResultBox();
+  refreshAllUI();
+  showToast('Scan counts reset to 0');
+}
+
+async function clearOutwardOnly() {
+  if (!confirm('Clear current Outward file and scan logs? (Your Master catalog will stay saved.)')) return;
+  STATE.outward = { fileName: '', loadedAt: null, mergedDuplicates: 0, totalRows: 0, items: {} };
+  STATE.logs = [];
+  rebuildStyleIndex();
+  await dbSet('outward', STATE.outward);
+  await dbSet('logs', STATE.logs);
+  resetResultBox();
+  refreshAllUI();
+  showToast('Outward cleared — Master catalog kept');
+}
+
+async function factoryReset() {
+  if (!confirm('Delete ALL saved data (Master, Outward, Logs, Settings)?')) return;
+  STATE.master = { fileName: '', loadedAt: null, count: 0, map: {} };
+  STATE.outward = { fileName: '', loadedAt: null, mergedDuplicates: 0, totalRows: 0, items: {} };
+  STATE.logs = [];
+  STATE.styleIndex = {};
+  await dbSet('master', STATE.master);
+  await dbSet('outward', STATE.outward);
+  await dbSet('logs', STATE.logs);
+  resetResultBox();
+  refreshAllUI();
+  showToast('All data cleared');
+}
+
+/* ---------------- 11. HELPERS & INIT ---------------- */
+function escHtml(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function escAttr(s) {
+  return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+function fmtTime(iso) {
+  try {
+    return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  } catch (e) { return ''; }
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function updateOfflineBadge() {
+  const pill = document.getElementById('offlinePill');
+  if (window.AndroidBridge) {
+    pill.textContent = 'Offline APK';
+    pill.className = 'pill pill-offline ready';
+    return;
+  }
+  const online = navigator.onLine;
+  const swReady = navigator.serviceWorker && navigator.serviceWorker.controller;
+  if (!online) {
+    pill.textContent = 'Offline Mode';
+    pill.className = 'pill pill-offline ready';
+  } else if (swReady) {
+    pill.textContent = 'Offline Ready';
+    pill.className = 'pill pill-offline ready';
+  } else {
+    pill.textContent = 'Online';
+    pill.className = 'pill pill-offline';
+  }
+}
+
+async function initApp() {
+  // Bind file inputs
+  document.getElementById('outwardFileInput').addEventListener('change', (e) => {
+    handleFileSelect('outward', e.target.files[0]);
+  });
+  document.getElementById('masterFileInput').addEventListener('change', (e) => {
+    handleFileSelect('master', e.target.files[0]);
+  });
+
+  // Bind Enter key for manual & USB/Bluetooth barcode guns
+  document.getElementById('manualInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      manualCheck();
+    }
+  });
+
+  // Stop camera if tab goes to background
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && STATE.cam.active) stopCamera();
+  });
+
+  // Restore persisted state from IndexedDB
+  const [savedMaster, savedOutward, savedLogs, savedSettings] = await Promise.all([
+    dbGet('master'), dbGet('outward'), dbGet('logs'), dbGet('settings')
+  ]);
+  if (savedMaster && savedMaster.map) STATE.master = savedMaster;
+  if (savedOutward && savedOutward.items) STATE.outward = savedOutward;
+  if (Array.isArray(savedLogs)) STATE.logs = savedLogs;
+  if (savedSettings) Object.assign(STATE.settings, savedSettings);
+
+  // Sync settings UI
+  document.getElementById('setSound').checked = !!STATE.settings.sound;
+  document.getElementById('setVibrate').checked = !!STATE.settings.vibrate;
+  document.getElementById('setNumericOnly').checked = !!STATE.settings.numericOnly;
+  document.getElementById('setCooldown').value = String(STATE.settings.cooldownMs || 1500);
+  document.getElementById('gunModeQuick').checked = !!STATE.settings.gunMode;
+
+  rebuildStyleIndex();
+  refreshAllUI();
+
+  // Open Setup tab automatically if no outward file loaded yet
+  if (!Object.keys(STATE.outward.items || {}).length) {
+    switchTab('setup');
+  } else if (STATE.logs.length) {
+    renderResultBanner(STATE.logs[0], []);
+  }
+
+  // Register offline service worker
+  window.addEventListener('online', updateOfflineBadge);
+  window.addEventListener('offline', updateOfflineBadge);
+  if ('serviceWorker' in navigator && !window.AndroidBridge) {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(() => {
+        navigator.serviceWorker.ready.then(updateOfflineBadge);
+      })
+      .catch(() => {});
+  }
+  updateOfflineBadge();
+}
+
+window.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
